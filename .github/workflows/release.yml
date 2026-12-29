@@ -45,6 +45,7 @@ jobs:
       run: |
         ./gradlew build -PbuildVersion="$RELEASE_VERSION"
         mv orebfuscator-bukkit/build/libs/orebfuscator-*.jar ./
+        mv "orebfuscator-fabric/build/libs/orebfuscator-fabric-${RELEASE_VERSION}.jar" "./orebfuscator-fabric-${RELEASE_VERSION}-experimental.jar"
 
     - name: Save cache
       if: always() && steps.cache-restore.outputs.cache-hit != 'true'

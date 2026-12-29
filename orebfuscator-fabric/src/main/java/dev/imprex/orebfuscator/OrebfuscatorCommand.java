@@ -3,32 +3,17 @@ package dev.imprex.orebfuscator;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.imprex.orebfuscator.logging.OfcLogger;
 import dev.imprex.orebfuscator.util.PermissionHelper;
-
-import java.nio.file.Path;
-import java.util.Map;
-import java.util.function.Supplier;
-
-import net.fabricmc.fabric.api.permission.v1.PermissionContext;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
-import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.Holder;
-import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.biome.Biome;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
+import java.nio.file.Path;
+import java.util.function.Supplier;
 
 public class OrebfuscatorCommand {
-
-  private static final Logger LOGGER = LoggerFactory.getLogger(OrebfuscatorCommand.class);
 
   private static LiteralArgumentBuilder<CommandSourceStack> literal(String name) {
     return Commands.literal(name);
