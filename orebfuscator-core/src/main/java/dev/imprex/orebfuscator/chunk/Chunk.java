@@ -91,16 +91,18 @@ public class Chunk implements AutoCloseable {
 
   private void skipBiomePalettedContainer() {
     int bitsPerValue = this.inputBuffer.readUnsignedByte();
+    var hasBiomePerBlock = this.factory.versionFlags().hasBiomePerBlock();
 
     if (bitsPerValue == 0) {
       ByteBufUtil.readVarInt(this.inputBuffer);
-    } else if (bitsPerValue <= 3) {
+    } else if (bitsPerValue <= (hasBiomePerBlock ? 8 : 3)) {
       for (int i = ByteBufUtil.readVarInt(this.inputBuffer); i > 0; i--) {
         ByteBufUtil.readVarInt(this.inputBuffer);
       }
     }
 
-    int expectedDataLength = SimpleVarBitBuffer.calculateArraySize(bitsPerValue, 64);
+    int expectedDataLength = SimpleVarBitBuffer.calculateArraySize(bitsPerValue,
+        hasBiomePerBlock ? 4096 : 64);
 
     if (factory.versionFlags().hasLongArrayLengthField()) {
       int dataLength = ByteBufUtil.readVarInt(this.inputBuffer);

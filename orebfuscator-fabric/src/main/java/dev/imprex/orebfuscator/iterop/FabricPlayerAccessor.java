@@ -104,8 +104,8 @@ public class FabricPlayerAccessor implements PlayerAccessor {
 
   private final OrebfuscatorPlayer orebfuscatorPlayer;
 
-  private @Nullable ServerPlayer player;
-  private FabricWorldAccessor level;
+  private volatile @Nullable ServerPlayer player;
+  private volatile FabricWorldAccessor level;
 
   public FabricPlayerAccessor(OrebfuscatorCore orebfuscator, ServerPlayer player) {
     this.server = player.level().getServer();

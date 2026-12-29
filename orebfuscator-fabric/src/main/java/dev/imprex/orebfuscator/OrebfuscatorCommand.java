@@ -3,30 +3,46 @@ package dev.imprex.orebfuscator;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.imprex.orebfuscator.logging.OfcLogger;
+import dev.imprex.orebfuscator.util.PermissionHelper;
 
 import java.nio.file.Path;
-import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import java.util.function.Supplier;
 
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.biome.Biome;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
 
 public class OrebfuscatorCommand {
 
+  private static final Logger LOGGER = LoggerFactory.getLogger(OrebfuscatorCommand.class);
+
   private static LiteralArgumentBuilder<CommandSourceStack> literal(String name) {
-    return LiteralArgumentBuilder.literal(name);
+    return Commands.literal(name);
   }
 
   public static LiteralArgumentBuilder<CommandSourceStack> create(Supplier<Orebfuscator> orebfuscator) {
     var command = new OrebfuscatorCommand(orebfuscator);
 
-    return literal("orebfuscator").requires(
-            source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()) || Permissions.check(source,
-                "orebfuscator.admin")).then(literal("debug").executes(command::executeDebug))
+    var requirement = PermissionPredicates.<CommandSourceStack>custom(
+        context -> PermissionHelper.has(context, PermissionRequirements.ADMIN),
+        false);
+
+    return literal("orebfuscator").requires(requirement)
+        .then(literal("debug").executes(command::executeDebug))
         .then(literal("dump").executes(command::executeDump)).executes(command::execute);
   }
 

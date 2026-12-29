@@ -4,20 +4,20 @@ import dev.imprex.orebfuscator.Orebfuscator;
 import io.netty.channel.ChannelFutureListener;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 
 public record PacketSendAction(Packet<?> packet, ChannelFutureListener listener, boolean flush,
-                               CompletableFuture<Void> future, long enqueuedAt) implements Consumer<Connection> {
+                               CompletableFuture<Void> future, boolean blocksBypass, long enqueuedAt) implements PendingAction {
 
   public PacketSendAction(Packet<?> packet, ChannelFutureListener listener, boolean flush,
-      CompletableFuture<Void> future) {
-    this(packet, listener, flush, future, System.nanoTime());
+      CompletableFuture<Void> future, boolean blocksBypass) {
+    this(packet, listener, flush, future, blocksBypass, System.nanoTime());
   }
 
-  public boolean isDone() {
+  @Override
+  public boolean isComplete() {
     return future == null || future.isDone();
   }
 
