@@ -13,11 +13,13 @@ import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketListener;
+import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.jspecify.annotations.Nullable;
 
 public class OrebfuscatorInjector {
 
@@ -28,7 +30,8 @@ public class OrebfuscatorInjector {
     this.pipeline = orebfuscator.obfuscationPipeline();
     this.statistics = orebfuscator.statistics().injector;
 
-    ConnectionEvents.SEND.register(this::onPacketSend);
+    ConnectionEvents.BEFORE_SEND.register(this::onBeforeSend);
+    ConnectionEvents.SEND.register(this::onSend);
     ConnectionEvents.RECEIVE.register(this::onPacketReceive);
   }
 
@@ -38,28 +41,50 @@ public class OrebfuscatorInjector {
     }
   }
 
-  private CompletableFuture<Void> onPacketSend(Connection connection, Packet<?> packet) {
+  private CompletableFuture<Void> onBeforeSend(Connection connection, Packet<?> packet) {
+    if (packet instanceof ClientboundForgetLevelChunkPacket) {
+      return null;
+    }
+
     var timer = statistics.injectorDelaySync.start();
     try {
-      if (!(connection.getPacketListener() instanceof ServerGamePacketListenerImpl listener)) {
-        return null;
-      }
-
-      var player = FabricPlayerAccessor.tryGet(listener.player);
-      if (player == null) {
-        return null;
-      }
-
       if (packet instanceof ClientboundLevelChunkWithLightPacket chunkPacket) {
-        return onChunkSend(player, chunkPacket);
-      } else if (packet instanceof ClientboundForgetLevelChunkPacket forgetPacket) {
-        onChunkForgetSend(player, forgetPacket);
+        var player = getPlayer(connection);
+        if (player != null) {
+          return onChunkSend(player, chunkPacket);
+        }
       }
 
       return null;
     } finally {
       timer.stop();
     }
+  }
+
+  private void onSend(Connection connection, Packet<?> packet) {
+    if (packet instanceof ClientboundForgetLevelChunkPacket forgetPacket) {
+      // Earlier chunk preparation has completed by the time the unload leaves the queue.
+      var timer = statistics.injectorDelaySync.start();
+      try {
+        var player = getPlayer(connection);
+        if (player != null) {
+          onChunkForgetSend(player, forgetPacket);
+        }
+      } finally {
+        timer.stop();
+      }
+    } else if (packet instanceof BundlePacket<?> bundle) {
+      for (var nested : bundle.subPackets()) {
+        onSend(connection, nested);
+      }
+    }
+  }
+
+  private static @Nullable FabricPlayerAccessor getPlayer(Connection connection) {
+    if (connection.getPacketListener() instanceof ServerGamePacketListenerImpl listener) {
+      return FabricPlayerAccessor.tryGet(listener.player);
+    }
+    return null;
   }
 
   private CompletableFuture<Void> onChunkSend(FabricPlayerAccessor player,

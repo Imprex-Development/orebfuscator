@@ -4,29 +4,30 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import dev.imprex.orebfuscator.logging.OfcLogger;
-
-import java.nio.file.Path;
-import java.time.format.DateTimeFormatter;
-import java.util.function.Supplier;
-
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import dev.imprex.orebfuscator.util.PermissionHelper;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
+import java.nio.file.Path;
+import java.util.function.Supplier;
 
 public class OrebfuscatorCommand {
 
   private static LiteralArgumentBuilder<CommandSourceStack> literal(String name) {
-    return LiteralArgumentBuilder.literal(name);
+    return Commands.literal(name);
   }
 
   public static LiteralArgumentBuilder<CommandSourceStack> create(Supplier<Orebfuscator> orebfuscator) {
     var command = new OrebfuscatorCommand(orebfuscator);
 
-    return literal("orebfuscator").requires(
-            source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()) || Permissions.check(source,
-                "orebfuscator.admin")).then(literal("debug").executes(command::executeDebug))
+    var requirement = PermissionPredicates.<CommandSourceStack>custom(
+        context -> PermissionHelper.has(context, PermissionRequirements.ADMIN),
+        false);
+
+    return literal("orebfuscator").requires(requirement)
+        .then(literal("debug").executes(command::executeDebug))
         .then(literal("dump").executes(command::executeDump)).executes(command::execute);
   }
 

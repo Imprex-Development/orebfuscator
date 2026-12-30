@@ -1,7 +1,7 @@
 [versions]
 # gradle plugins
 shadow = "9.6.1"
-loom = "1.18-SNAPSHOT"
+loom = "1.20-SNAPSHOT"
 
 # test
 junit = "6.1.3"
@@ -11,12 +11,12 @@ jspecify = "1.0.1"
 annotations = "26.1.0"
 
 # core
-netty = "4.2.18.Final"
-guava = "33.7.1-jre"
-gson = "2.14.0"
+netty = "4.2.22.Final"
+guava = "33.8.0-jre"
+gson = "2.15.0"
 snakeyaml = "2.7"
 joml = "1.10.9"
-lz4 = "1.11.2"
+lz4 = "1.16.0"
 
 # bukkit
 spigot = "1.16.1-R0.1-SNAPSHOT"
@@ -27,10 +27,9 @@ protocollib = "5.3.0"
 worldedit = "7.2.20"
 
 # fabric
-minecraft = "26.3"
-fabric_loader = "0.19.5"
-fabric_api = "0.160.5+26.3"
-fabric_permission = "0.7.0"
+minecraft = "26.4"
+fabric_loader = "0.20.1"
+fabric_api = "0.169.3+26.4"
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
@@ -68,4 +67,3 @@ worldedit = { module = "com.sk89q.worldedit:worldedit-bukkit", version.ref = "wo
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
 fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric_loader" }
 fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric_api" }
-fabric-permission = { module = "me.lucko:fabric-permissions-api", version.ref = "fabric_permission" }

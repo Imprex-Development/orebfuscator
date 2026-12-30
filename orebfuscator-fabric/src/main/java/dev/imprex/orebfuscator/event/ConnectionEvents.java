@@ -13,16 +13,23 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class ConnectionEvents {
 
-  public static final Event<Send> SEND =
-      EventFactory.createArrayBacked(Send.class, callbacks -> (connection, packet) -> {
-        for (Send callback : callbacks) {
-          var future = callback.onPacketSend(connection, packet);
+  public static final Event<BeforeSend> BEFORE_SEND =
+      EventFactory.createArrayBacked(BeforeSend.class, callbacks -> (connection, packet) -> {
+        for (BeforeSend callback : callbacks) {
+          var future = callback.onBeforeSend(connection, packet);
           if (future != null) {
             return future;
           }
         }
 
         return null;
+      });
+
+  public static final Event<Send> SEND =
+      EventFactory.createArrayBacked(Send.class, callbacks -> (connection, packet) -> {
+        for (Send callback : callbacks) {
+          callback.onSend(connection, packet);
+        }
       });
 
   public static final Event<Receive> RECEIVE =
@@ -36,10 +43,14 @@ public class ConnectionEvents {
   }
 
   @FunctionalInterface
-  public interface Send {
-    @Nullable CompletableFuture<Void> onPacketSend(Connection connection, Packet<?> packet);
+  public interface BeforeSend {
+    @Nullable CompletableFuture<Void> onBeforeSend(Connection connection, Packet<?> packet);
   }
 
+  @FunctionalInterface
+  public interface Send {
+    void onSend(Connection connection, Packet<?> packet);
+  }
 
   @FunctionalInterface
   public interface Receive {

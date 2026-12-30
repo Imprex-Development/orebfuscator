@@ -1,7 +1,8 @@
 package dev.imprex.orebfuscator.util;
 
 import dev.imprex.orebfuscator.PermissionRequirements;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import org.jspecify.annotations.NullMarked;
@@ -9,17 +10,24 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public class PermissionHelper {
 
-  public static boolean has(ServerPlayer player, PermissionRequirements requirements) {
+  public static boolean has(PermissionContextOwner owner, PermissionRequirements requirements) {
     var operatorLevel = requirements.operatorLevel();
     if (operatorLevel.isPresent()) {
       var requiredLevel = PermissionLevel.byId(operatorLevel.getAsInt());
-      var playerLevel = player.level().getServer().getProfilePermissions(player.nameAndId()).level();
-      if (playerLevel.isEqualOrHigherThan(requiredLevel)) {
+      var permissionLevel = owner.getPermissionContext().permissionLevel();
+      if (permissionLevel.isEqualOrHigherThan(requiredLevel)) {
         return true;
       }
     }
 
-    var permission = requirements.permission();
-    return permission.isPresent() && Permissions.check(player, permission.get());
+    var permission = requirements.permission().orElse(null);
+    if (permission == null) {
+      return false;
+    }
+
+    String identifier = permission.startsWith("orebfuscator.")
+        ? "orebfuscator:" + permission.substring("orebfuscator.".length())
+        : permission;
+    return owner.checkPermission(Identifier.parse(identifier), false);
   }
 }

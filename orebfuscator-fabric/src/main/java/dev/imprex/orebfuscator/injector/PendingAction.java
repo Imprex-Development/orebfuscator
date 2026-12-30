@@ -8,4 +8,6 @@ public interface PendingAction extends Consumer<Connection> {
 
   boolean isComplete();
 
+  boolean blocksBypass();
+
 }
