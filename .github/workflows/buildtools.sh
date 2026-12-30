@@ -10,7 +10,7 @@ build () {
   mkdir $1
   cd $1
 
-  curl -o BuildTools.jar https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar
+  curl -L -o BuildTools.jar https://github.com/SpigotMC/BuildTools/releases/latest/download/BuildTools.jar
   "$JAVA_HOME/bin/java" -jar BuildTools.jar --rev $1 --remapped
 
   cd ..
@@ -26,7 +26,6 @@ checkVersion () {
 
 checkVersion "1.16.5" "R0.1" "8"
 checkVersion "1.17.1" "R0.1" "17"
-checkVersion "1.18.1" "R0.1" "17"
 checkVersion "1.18.2" "R0.1" "17"
 checkVersion "1.19.2" "R0.1" "17"
 checkVersion "1.19.3" "R0.1" "17"
